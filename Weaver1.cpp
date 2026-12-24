@@ -52,12 +52,14 @@ namespace vold {
 
 Weaver::Weaver() {
     const std::string instance = std::string(::aidl::android::hardware::weaver::IWeaver::descriptor) + "/default";
-    AIBinder* binder = AServiceManager_waitForService(instance.c_str());
-    mAidlDevice = ::aidl::android::hardware::weaver::IWeaver::fromBinder(ndk::SpAIBinder(binder));
-	if (mAidlDevice == nullptr) {
-		mDevice = ::android::hardware::weaver::V1_0::IWeaver::getService();
-	}
-	GottenConfig = false;
+    if (AServiceManager_isDeclared(instance.c_str())) {
+        AIBinder* binder = AServiceManager_waitForService(instance.c_str());
+        mAidlDevice = ::aidl::android::hardware::weaver::IWeaver::fromBinder(ndk::SpAIBinder(binder));
+    }
+    if (mAidlDevice == nullptr) {
+        mDevice = ::android::hardware::weaver::V1_0::IWeaver::getService();
+    }
+    GottenConfig = false;
 }
 
 bool Weaver::GetConfig() {
